@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Pass - E-Pass System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="admin-dashboard.html" style="font-weight: bold;">
+                ⬅️ Back to Dashboard
+            </a>
+            <span class="navbar-text">
+                Add New E-Pass
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Generate New E-Pass</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="message" class="alert d-none"></div>
+                        
+                        <form id="passForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Category <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="category" required>
+                                            <option value="">Select Category</option>
+                                            <!-- Categories will be loaded dynamically -->
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="fullName" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Contact Number <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control" id="contactNumber" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="email">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Identity Type <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="identityType" required>
+                                            <option value="">Select ID Type</option>
+                                            <option value="Aadhar Card">Aadhar Card</option>
+                                            <option value="PAN Card">PAN Card</option>
+                                            <option value="Driving License">Driving License</option>
+                                            <option value="Voter ID">Voter ID</option>
+                                            <option value="Passport">Passport</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Identity Card Number <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="idNumber" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">From Address <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="fromAddress" rows="2" required></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">To Address <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="toAddress" rows="2" required></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Purpose <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="purpose" rows="2" required></textarea>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">From Date <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="fromDate" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">To Date <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="toDate" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-md-12">
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <button type="button" class="btn btn-secondary me-md-2" onclick="clearForm()">
+                                            <i class="fas fa-times"></i> Clear
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Generate Pass
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Generated Pass Preview -->
+                <div class="card mt-4 d-none" id="passPreview">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0"><i class="fas fa-check-circle"></i> Pass Generated Successfully!</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h3>E-PASS</h3>
+                            <div class="pass-number display-6 text-primary" id="generatedPassNumber"></div>
+                            <p class="text-muted">Keep this number for verification</p>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Name:</strong> <span id="previewName"></span></p>
+                                <p><strong>Contact:</strong> <span id="previewContact"></span></p>
+                                <p><strong>Category:</strong> <span id="previewCategory"></span></p>
+                                <p><strong>From Address:</strong> <span id="previewFrom"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>ID Type:</strong> <span id="previewIdType"></span></p>
+                                <p><strong>ID Number:</strong> <span id="previewIdNumber"></span></p>
+                                <p><strong>To Address:</strong> <span id="previewTo"></span></p>
+                                <p><strong>Valid:</strong> <span id="previewDates"></span></p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h5>Purpose:</h5>
+                            <p id="previewPurpose"></p>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button class="btn btn-success me-2" onclick="printGeneratedPass()">
+                                <i class="fas fa-print"></i> Print Pass
+                            </button>
+                            <button class="btn btn-primary me-2" onclick="viewGeneratedPass()">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                            <button class="btn btn-secondary" onclick="addAnotherPass()">
+                                <i class="fas fa-plus"></i> Add Another Pass
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check login
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin-login.html';
+        }
+        
+        // Load categories on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+            setDefaultDates();
+        });
+        
+        function loadCategories() {
+            const categories = JSON.parse(localStorage.getItem('categories')) || [
+                { name: "Medical Emergency", description: "For medical treatment" },
+                { name: "Essential Services", description: "Government services" },
+                { name: "Goods Transport", description: "Essential goods delivery" },
+                { name: "Media", description: "News coverage" },
+                { name: "Banking", description: "Banking services" }
+            ];
+            
+            const select = document.getElementById('category');
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.name;
+                option.textContent = cat.name;
+                select.appendChild(option);
+            });
+        }
+        
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('fromDate').value = today;
+            document.getElementById('toDate').value = tomorrowStr;
+            document.getElementById('fromDate').min = today;
+            document.getElementById('toDate').min = today;
+        }
+        
+        // Handle form submission
+        document.getElementById('passForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const passData = {
+                passNumber: generatePassNumber(),
+                category: document.getElementById('category').value,
+                fullName: document.getElementById('fullName').value,
+                contactNumber: document.getElementById('contactNumber').value,
+                email: document.getElementById('email').value,
+                identityType: document.getElementById('identityType').value,
+                idNumber: document.getElementById('idNumber').value,
+                fromAddress: document.getElementById('fromAddress').value,
+                toAddress: document.getElementById('toAddress').value,
+                purpose: document.getElementById('purpose').value,
+                passFromDate: document.getElementById('fromDate').value,
+                passToDate: document.getElementById('toDate').value,
+                postingDate: new Date().toISOString().split('T')[0],
+                status: 'Active'
+            };
+            
+            // Validate dates
+            if (passData.passFromDate > passData.passToDate) {
+                showMessage('From date cannot be after To date!', 'danger');
+                return;
+            }
+            
+            // Save pass to localStorage
+            let passes = JSON.parse(localStorage.getItem('passes')) || [];
+            passes.push(passData);
+            localStorage.setItem('passes', JSON.stringify(passes));
+            
+            // Show preview
+            showPassPreview(passData);
+            
+            // Reset form
+            document.getElementById('passForm').reset();
+            setDefaultDates();
+        });
+        
+        function generatePassNumber() {
+            const timestamp = new Date().getTime();
+            const random = Math.floor(Math.random() * 1000);
+            return `PASS${timestamp.toString().slice(-8)}${random.toString().padStart(3, '0')}`;
+        }
+        
+        function showPassPreview(passData) {
+            // Update preview elements
+            document.getElementById('generatedPassNumber').textContent = passData.passNumber;
+            document.getElementById('previewName').textContent = passData.fullName;
+            document.getElementById('previewContact').textContent = passData.contactNumber;
+            document.getElementById('previewCategory').textContent = passData.category;
+            document.getElementById('previewFrom').textContent = passData.fromAddress;
+            document.getElementById('previewIdType').textContent = passData.identityType;
+            document.getElementById('previewIdNumber').textContent = passData.idNumber;
+            document.getElementById('previewTo').textContent = passData.toAddress;
+            document.getElementById('previewPurpose').textContent = passData.purpose;
+            document.getElementById('previewDates').textContent = 
+                `${formatDate(passData.passFromDate)} to ${formatDate(passData.passToDate)}`;
+            
+            // Show preview and hide form
+            document.getElementById('passPreview').classList.remove('d-none');
+            document.getElementById('passForm').classList.add('d-none');
+            
+            showMessage('Pass generated successfully!', 'success');
+        }
+        
+        function formatDate(dateString) {
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-IN', options);
+        }
+        
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `alert alert-${type}`;
+            messageDiv.classList.remove('d-none');
+            
+            setTimeout(() => {
+                messageDiv.classList.add('d-none');
+            }, 5000);
+        }
+        
+        function clearForm() {
+            document.getElementById('passForm').reset();
+            setDefaultDates();
+        }
+        
+        function printGeneratedPass() {
+            localStorage.setItem('printPass', document.getElementById('generatedPassNumber').textContent);
+            window.open('print-pass.html', '_blank');
+        }
+        
+        function viewGeneratedPass() {
+            localStorage.setItem('viewPass', document.getElementById('generatedPassNumber').textContent);
+            window.open('view-pass.html', '_blank');
+        }
+        
+        function addAnotherPass() {
+            document.getElementById('passPreview').classList.add('d-none');
+            document.getElementById('passForm').classList.remove('d-none');
+        }
+    </script>
+</body>
+</html>

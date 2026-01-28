@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify E-Pass - E-Pass System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html" style="font-weight: bold;">
+                ⬅️ Back to Home
+            </a>
+            <span class="navbar-text text-white">
+                E-Pass Verification Portal
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h2 class="mb-0"><i class="fas fa-search"></i> Verify E-Pass</h2>
+                        <p class="mb-0 mt-2">Check authenticity of curfew passes</p>
+                    </div>
+                    
+                    <div class="card-body p-5">
+                        <!-- Search Form -->
+                        <div id="searchSection">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> 
+                                Enter Pass Number and Mobile Number to verify pass
+                            </div>
+                            
+                            <form id="verifyForm">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Pass Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-ticket-alt"></i></span>
+                                        <input type="text" class="form-control form-control-lg" 
+                                               id="passNumber" placeholder="Enter pass number (e.g., PASS20240001)" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Mobile Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                        <input type="tel" class="form-control form-control-lg" 
+                                               id="mobileNumber" placeholder="Enter registered mobile number" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-search"></i> Verify Pass
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Results Section -->
+                        <div id="resultSection" class="d-none">
+                            <div class="text-center mb-4">
+                                <div id="resultIcon" class="display-1 mb-3"></div>
+                                <h2 id="resultTitle"></h2>
+                                <p id="resultMessage" class="lead"></p>
+                            </div>
+                            
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Pass Details</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row" id="passDetails">
+                                        <!-- Details will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button class="btn btn-secondary me-2" onclick="printPass()">
+                                    <i class="fas fa-print"></i> Print Pass
+                                </button>
+                                <button class="btn btn-primary" onclick="verifyAnother()">
+                                    <i class="fas fa-redo"></i> Verify Another Pass
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sample Passes -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-clipboard-list"></i> Sample Passes for Testing</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Pass Number</th>
+                                        <th>Mobile Number</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>PASS20240001</td>
+                                        <td>9876543210</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>PASS20240002</td>
+                                        <td>9876543211</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>PASS20240003</td>
+                                        <td>9876543212</td>
+                                        <td><span class="badge bg-danger">Expired</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>E-Pass Verification</h5>
+                    <p>Official verification portal for curfew passes</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>For assistance, contact: 9876543210</p>
+                    <p>© 2026 zx king. All rights reserved.</p>
+                    <p>E-Pass System</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/sample-data.js"></script>
+    <script>
+        // Handle form submission
+        document.getElementById('verifyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const passNumber = document.getElementById('passNumber').value;
+            const mobileNumber = document.getElementById('mobileNumber').value;
+            
+            verifyPass(passNumber, mobileNumber);
+        });
+        
+        function verifyPass(passNumber, mobileNumber) {
+            // Get passes from localStorage
+            const passes = JSON.parse(localStorage.getItem('passes')) || samplePasses;
+            
+            // Find the pass
+            const pass = passes.find(p => 
+                p.passNumber === passNumber && p.contactNumber === mobileNumber
+            );
+            
+            const resultSection = document.getElementById('resultSection');
+            const searchSection = document.getElementById('searchSection');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const passDetails = document.getElementById('passDetails');
+            
+            if (pass) {
+                const today = new Date().toISOString().split('T')[0];
+                const isActive = today >= pass.passFromDate && today <= pass.passToDate;
+                const isExpired = today > pass.passToDate;
+                const isUpcoming = today < pass.passFromDate;
+                
+                // Set result display
+                if (isActive) {
+                    resultIcon.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
+                    resultTitle.textContent = 'VALID PASS';
+                    resultTitle.className = 'text-success';
+                    resultMessage.textContent = 'This pass is valid for travel.';
+                } else if (isExpired) {
+                    resultIcon.innerHTML = '<i class="fas fa-times-circle text-danger"></i>';
+                    resultTitle.textContent = 'EXPIRED PASS';
+                    resultTitle.className = 'text-danger';
+                    resultMessage.textContent = 'This pass is no longer valid.';
+                } else if (isUpcoming) {
+                    resultIcon.innerHTML = '<i class="fas fa-clock text-warning"></i>';
+                    resultTitle.textContent = 'UPCOMING PASS';
+                    resultTitle.className = 'text-warning';
+                    resultMessage.textContent = 'This pass is not yet active.';
+                }
+                
+                // Display pass details
+                passDetails.innerHTML = `
+                    <div class="col-md-6">
+                        <p><strong>Pass Number:</strong><br>${pass.passNumber}</p>
+                        <p><strong>Name:</strong><br>${pass.fullName}</p>
+                        <p><strong>Contact:</strong><br>${pass.contactNumber}</p>
+                        <p><strong>Category:</strong><br>${pass.category}</p>
+                        <p><strong>ID Type:</strong><br>${pass.identityType}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>ID Number:</strong><br>${pass.idNumber}</p>
+                        <p><strong>From Address:</strong><br>${pass.fromAddress}</p>
+                        <p><strong>To Address:</strong><br>${pass.toAddress}</p>
+                        <p><strong>Purpose:</strong><br>${pass.purpose}</p>
+                        <p><strong>Valid From:</strong><br>${formatDate(pass.passFromDate)}</p>
+                        <p><strong>Valid To:</strong><br>${formatDate(pass.passToDate)}</p>
+                    </div>
+                `;
+            } else {
+                resultIcon.innerHTML = '<i class="fas fa-exclamation-triangle text-danger"></i>';
+                resultTitle.textContent = 'PASS NOT FOUND';
+                resultTitle.className = 'text-danger';
+                resultMessage.textContent = 'No pass found with the provided details.';
+                
+                passDetails.innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Please check the pass number and mobile number and try again.
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Show results and hide search
+            searchSection.classList.add('d-none');
+            resultSection.classList.remove('d-none');
+        }
+        
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-IN', options);
+        }
+        
+        function printPass() {
+            const passNumber = document.getElementById('passNumber').value;
+            localStorage.setItem('printPass', passNumber);
+            window.open('print-pass.html', '_blank');
+        }
+        
+        function verifyAnother() {
+            document.getElementById('verifyForm').reset();
+            document.getElementById('resultSection').classList.add('d-none');
+            document.getElementById('searchSection').classList.remove('d-none');
+        }
+    </script>
+</body>
+</html>

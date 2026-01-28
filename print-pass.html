@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print E-Pass</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .printable-area, .printable-area * {
+                visibility: visible;
+            }
+            .printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        .pass-border {
+            border: 3px dashed #007bff;
+            border-radius: 15px;
+            position: relative;
+        }
+        
+        .pass-border:before {
+            content: "OFFICIAL E-PASS";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 0 15px;
+            color: #007bff;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dee2e6;
+            margin: 0 auto;
+        }
+        
+        .official-stamp {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4 no-print">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-print"></i> Print E-Pass</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            This page is for printing passes. Use the buttons below to print or download.
+                        </div>
+                        
+                        <div class="text-center mb-4">
+                            <button class="btn btn-success me-2" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print Pass
+                            </button>
+                            <button class="btn btn-primary me-2" onclick="downloadAsPDF()">
+                                <i class="fas fa-download"></i> Download PDF
+                            </button>
+                            <a href="admin-dashboard.html" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printable Pass -->
+    <div class="container printable-area mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="pass-border p-4">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <h1 class="text-primary">E-PASS</h1>
+                        <p class="text-muted">Curfew Pass Management System</p>
+                        <div class="display-6 text-primary" id="printPassNumber"></div>
+                    </div>
+                    
+                    <!-- QR Code -->
+                    <div class="text-center mb-4">
+                        <div class="qr-code">
+                            <i class="fas fa-qrcode fa-5x text-muted"></i>
+                        </div>
+                        <p class="text-muted mt-2">Scan for verification</p>
+                    </div>
+                    
+                    <!-- Pass Details -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Name:</th>
+                                    <td id="printName"></td>
+                                </tr>
+                                <tr>
+                                    <th>Contact:</th>
+                                    <td id="printContact"></td>
+                                </tr>
+                                <tr>
+                                    <th>Category:</th>
+                                    <td id="printCategory"></td>
+                                </tr>
+                                <tr>
+                                    <th>From Address:</th>
+                                    <td id="printFromAddress"></td>
+                                </tr>
+                                <tr>
+                                    <th>Purpose:</th>
+                                    <td id="printPurpose"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">ID Type:</th>
+                                    <td id="printIdType"></td>
+                                </tr>
+                                <tr>
+                                    <th>ID Number:</th>
+                                    <td id="printIdNumber"></td>
+                                </tr>
+                                <tr>
+                                    <th>To Address:</th>
+                                    <td id="printToAddress"></td>
+                                </tr>
+                                <tr>
+                                    <th>Valid From:</th>
+                                    <td id="printFromDate"></td>
+                                </tr>
+                                <tr>
+                                    <th>Valid To:</th>
+                                    <td id="printToDate"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Important Notes -->
+                    <div class="alert alert-warning mt-4">
+                        <h6><i class="fas fa-exclamation-triangle"></i> IMPORTANT NOTES:</h6>
+                        <ol class="mb-0">
+                            <li>This pass must be carried at all times during travel</li>
+                            <li>Present this pass and ID proof at checkpoints</li>
+                            <li>Pass is non-transferable</li>
+                            <li>Violation of terms may lead to legal action</li>
+                        </ol>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="row mt-4 pt-3 border-top">
+                        <div class="col-md-6">
+                            <p class="small mb-0">
+                                <strong>Issued By:</strong><br>
+                                District Administration<br>
+                                Government Authority
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <p class="small mb-0">
+                                <strong>Verification:</strong><br>
+                                Visit: www.epass-system.com/verify<br>
+                                Call: 9876543210
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Official Stamp -->
+                    <div class="official-stamp text-center">
+                        <div style="border: 2px solid #dc3545; padding: 5px 20px; display: inline-block; transform: rotate(-5deg);">
+                            <p class="mb-0 text-danger"><strong>OFFICIAL</strong></p>
+                            <p class="mb-0 text-danger"><small>VERIFIED</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/sample-data.js"></script>
+    <script>
+        // Load pass data for printing
+        document.addEventListener('DOMContentLoaded', function() {
+            const passNumber = localStorage.getItem('printPass') || 'PASS20240001';
+            const passes = JSON.parse(localStorage.getItem('passes')) || samplePasses;
+            const pass = passes.find(p => p.passNumber === passNumber);
+            
+            if (pass) {
+                document.getElementById('printPassNumber').textContent = pass.passNumber;
+                document.getElementById('printName').textContent = pass.fullName;
+                document.getElementById('printContact').textContent = pass.contactNumber;
+                document.getElementById('printCategory').textContent = pass.category;
+                document.getElementById('printFromAddress').textContent = pass.fromAddress;
+                document.getElementById('printPurpose').textContent = pass.purpose;
+                document.getElementById('printIdType').textContent = pass.identityType;
+                document.getElementById('printIdNumber').textContent = pass.idNumber;
+                document.getElementById('printToAddress').textContent = pass.toAddress;
+                document.getElementById('printFromDate').textContent = formatDate(pass.passFromDate);
+                document.getElementById('printToDate').textContent = formatDate(pass.passToDate);
+            }
+        });
+        
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-IN', options);
+        }
+        
+        function downloadAsPDF() {
+            alert('PDF download feature would be implemented with a PDF library like jsPDF');
+            // In a real implementation, you would use jsPDF library to generate PDF
+        }
+        
+        // Auto print after 1 second if coming from generate pass
+        if (window.location.search.includes('autoprint=true')) {
+            setTimeout(() => {
+                window.print();
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

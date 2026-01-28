@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Pass - E-Pass System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="admin-dashboard.html" style="font-weight: bold; font-size: 1.3em;">
+                ⚙️ E-Pass Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user"></i> 
+                            <span id="adminName">Administrator</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html" target="_blank">
+                            <i class="fas fa-home"></i> View Site
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-danger btn-sm ms-2" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 bg-light sidebar">
+                <div class="sidebar-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="admin-dashboard.html">
+                                <i class="fas fa-dashboard"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="add-pass.html">
+                                <i class="fas fa-plus-circle"></i> Add New Pass
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="manage-passes.html">
+                                <i class="fas fa-list"></i> Manage Passes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="manage-category.html">
+                                <i class="fas fa-tags"></i> Categories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="search-pass.html">
+                                <i class="fas fa-search"></i> Search Pass
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="pass-reports.html">
+                                <i class="fas fa-chart-bar"></i> Reports
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <div class="sidebar-footer">
+                        <div class="card bg-info text-white">
+                            <div class="card-body p-3">
+                                <h6><i class="fas fa-headset"></i> Support</h6>
+                                <p class="small mb-0">Contact: 9876543210</p>
+                                <p class="small mb-0">Email: support@epass.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="mt-4 mb-4">
+                    <h2><i class="fas fa-search"></i> Search Pass</h2>
+                    <p class="text-muted">Find passes using various search criteria</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Search Criteria</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="searchForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Search by Pass Number or Name</label>
+                                    <input type="text" class="form-control" id="searchQuery" placeholder="Enter pass number or name...">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select class="form-control" id="searchCategory">
+                                        <option value="">All Categories</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">From Date</label>
+                                    <input type="date" class="form-control" id="searchFromDate">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">To Date</label>
+                                    <input type="date" class="form-control" id="searchToDate">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Search Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="searchResults"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="css/js/sample-data.js"></script>
+    <script>
+        function loadCategoryFilter() {
+            const categories = JSON.parse(localStorage.getItem('categories')) || sampleCategories;
+            const select = document.getElementById('searchCategory');
+            
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.name;
+                option.textContent = cat.name;
+                select.appendChild(option);
+            });
+        }
+
+        document.getElementById('searchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const query = document.getElementById('searchQuery').value.toLowerCase();
+            const category = document.getElementById('searchCategory').value;
+            const passes = JSON.parse(localStorage.getItem('passes')) || samplePasses;
+            
+            let results = passes.filter(p => {
+                const matchQuery = !query || p.fullName.toLowerCase().includes(query) || p.passNumber.toLowerCase().includes(query);
+                const matchCategory = !category || p.category === category;
+                return matchQuery && matchCategory;
+            });
+            
+            const resultsDiv = document.getElementById('searchResults');
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<p class="text-muted">No passes found matching your criteria.</p>';
+            } else {
+                resultsDiv.innerHTML = '';
+                results.forEach(pass => {
+                    const div = document.createElement('div');
+                    div.className = 'card mb-2';
+                    div.innerHTML = `
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h6 class="mb-1">${pass.passNumber} - ${pass.fullName}</h6>
+                                    <small class="text-muted">Category: ${pass.category}</small><br>
+                                    <small class="text-muted">Valid: ${pass.passFromDate} to ${pass.passToDate}</small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <button class="btn btn-sm btn-info" onclick="viewDetails(${pass.id})"><i class="fas fa-eye"></i> View</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    resultsDiv.appendChild(div);
+                });
+            }
+        });
+
+        function viewDetails(id) {
+            alert('View details for pass ' + id);
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLoggedIn');
+            location.href = 'admin-login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem('adminLoggedIn')) {
+                location.href = 'admin-login.html';
+            }
+            loadCategoryFilter();
+        });
+    </script>
+</body>
+</html>
